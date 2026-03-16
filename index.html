@@ -6,14 +6,14 @@
 <title>Shift Coverage Email Generator</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; padding: 20px; max-width: 900px; margin: 0 auto; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; padding: 20px; max-width: 960px; margin: 0 auto; }
   h1 { font-size: 1.5rem; margin-bottom: 20px; }
   h2 { font-size: 1.1rem; margin-bottom: 10px; color: #555; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
   .section { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
   label { font-weight: 600; font-size: 0.9rem; }
   input, select, textarea { font-size: 0.95rem; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; }
-  select { min-width: 140px; }
-  textarea { width: 100%; min-height: 60px; resize: vertical; }
+  select { min-width: 130px; }
+  textarea { width: 100%; min-height: 50px; resize: vertical; }
   button { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-primary:hover { background: #1d4ed8; }
@@ -24,13 +24,13 @@
   .btn-success { background: #16a34a; color: #fff; }
   .btn-success:hover { background: #15803d; }
 
-  /* Week navigation */
+  /* Week nav */
   .week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .week-nav button { padding: 6px 12px; font-size: 1.1rem; }
   .week-label { font-weight: 700; font-size: 1rem; }
 
   /* Day tabs */
-  .day-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+  .day-tabs { display: flex; gap: 4px; }
   .day-tab { padding: 10px 20px; border: 2px solid #ddd; border-bottom: none; border-radius: 8px 8px 0 0; background: #f0f0f0; font-weight: 600; cursor: pointer; font-size: 0.95rem; transition: all 0.15s; }
   .day-tab:hover { background: #e0e0e0; }
   .day-tab.active { background: #fff; border-color: #2563eb; color: #2563eb; position: relative; z-index: 1; }
@@ -52,25 +52,32 @@
   .team-member { display: flex; align-items: center; gap: 4px; background: #eff6ff; padding: 4px 8px; border-radius: 4px; }
   .team-member input { border: none; background: transparent; font-size: 0.95rem; width: 100px; }
 
-  .shift-row { display: grid; grid-template-columns: 180px 160px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
-  .shift-row:last-child { border-bottom: none; }
-  .shift-label { font-weight: 700; }
-  .shift-time { font-size: 0.85rem; color: #666; }
-  .shift-tasks { font-size: 0.85rem; color: #888; margin-top: 2px; }
+  /* Shift card */
+  .shift-card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+  .shift-card h4 { font-size: 0.95rem; margin-bottom: 8px; color: #333; }
+  .shift-card .shift-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .shift-card .shift-fields label { font-weight: 500; font-size: 0.85rem; min-width: 55px; }
+  .shift-card .shift-note { margin-top: 6px; }
+  .shift-card .shift-note textarea { min-height: 36px; font-size: 0.85rem; }
+  .shift-card .shift-note label { font-size: 0.8rem; color: #666; }
+  .shift-card .shift-time { font-size: 0.8rem; color: #888; margin-bottom: 6px; }
 
-  .coverage-row { display: grid; grid-template-columns: 100px 1fr; gap: 12px; align-items: center; padding: 6px 0; }
+  .coverage-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .coverage-row label { min-width: 80px; }
 
   .def-row { margin-bottom: 10px; }
   .def-row label { display: block; margin-bottom: 4px; }
 
   #emailPreview { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px; margin-top: 12px; display: none; }
-  .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
   .copy-feedback { color: #16a34a; font-weight: 600; display: none; }
 
   .friday-note { font-size: 0.85rem; color: #92400e; background: #fef3c7; padding: 4px 8px; border-radius: 4px; margin-top: 4px; }
 
   .sub-section { margin-top: 16px; }
   .sub-section h3 { font-size: 0.95rem; color: #555; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+
+  .generate-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 </style>
 </head>
 <body>
@@ -94,7 +101,7 @@
   </div>
 </div>
 
-<!-- Week Navigation -->
+<!-- Week Navigation + Day Tabs -->
 <div class="section" style="padding-bottom: 0;">
   <div class="week-nav">
     <button class="btn-secondary" onclick="changeWeek(-1)">&larr;</button>
@@ -104,7 +111,7 @@
   </div>
   <div class="day-tabs" id="dayTabs"></div>
   <div class="day-content" id="dayContent">
-    <!-- Staffing override -->
+    <!-- Staffing override for this day -->
     <div class="staffing-row">
       <label>Staffing:</label>
       <div class="staffing-btns" id="dayStaffingBtns">
@@ -117,36 +124,34 @@
     </div>
 
     <!-- Shift Assignments -->
-    <div class="sub-section">
-      <h3>Shift Assignments</h3>
-      <div id="shiftContainer"></div>
-    </div>
+    <div id="shiftContainer"></div>
 
-    <!-- Coverage Assignments -->
+    <!-- Coverage -->
     <div class="sub-section">
       <h3>Coverage Assignments</h3>
       <div id="coverageContainer"></div>
     </div>
 
-    <!-- Special Notes -->
+    <!-- Day Notes -->
     <div class="sub-section">
-      <h3>Notes</h3>
-      <textarea id="specialNotes" placeholder="Any additional notes for this day..." oninput="saveDayState()"></textarea>
+      <h3>Day Notes</h3>
+      <textarea id="dayNotes" placeholder="Any additional notes for this day..." oninput="saveDayState()"></textarea>
     </div>
 
-    <!-- Generate -->
-    <div class="sub-section" style="margin-top: 20px;">
-      <button class="btn-primary" onclick="generateEmail()">Generate Email for This Day</button>
-      <div id="emailPreview">
-        <div class="preview-header">
-          <strong>Email Preview</strong>
-          <div>
-            <span class="copy-feedback" id="copyFeedback">Copied!</span>
-            <button class="btn-success" onclick="copyToClipboard()">Copy to Clipboard</button>
-          </div>
+    <!-- Generate buttons -->
+    <div class="generate-btns">
+      <button class="btn-primary" onclick="generateDayEmail()">Generate This Day's Email</button>
+      <button class="btn-primary" onclick="generateWeekEmail()">Generate Full Week Email</button>
+    </div>
+    <div id="emailPreview">
+      <div class="preview-header">
+        <strong>Email Preview</strong>
+        <div>
+          <span class="copy-feedback" id="copyFeedback">Copied!</span>
+          <button class="btn-success" onclick="copyToClipboard()">Copy to Clipboard</button>
         </div>
-        <div id="emailContent"></div>
       </div>
+      <div id="emailContent"></div>
     </div>
   </div>
 </div>
@@ -156,15 +161,15 @@
   <h2>Coverage Definitions</h2>
   <div class="def-row">
     <label>Papers</label>
-    <textarea id="defPapers" placeholder="Define what Papers covers..."></textarea>
+    <textarea id="defPapers" placeholder="WashPost, NYT, WSJ, FT"></textarea>
   </div>
   <div class="def-row">
     <label>Wires</label>
-    <textarea id="defWires" placeholder="Define what Wires covers..."></textarea>
+    <textarea id="defWires" placeholder="AP, Reuters, AFP, Bloomberg"></textarea>
   </div>
   <div class="def-row">
     <label>Randoms</label>
-    <textarea id="defRandoms" placeholder="Define what Randoms covers..."></textarea>
+    <textarea id="defRandoms" placeholder="Politico, Axios, Semafor, Newsweek"></textarea>
   </div>
 </div>
 
@@ -174,99 +179,63 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const COVERAGE_AREAS = ['Papers', 'Wires', 'Randoms'];
 
-const SHIFTS = {
-  early: { label: 'Early Shift', time: '5:00 AM – 1:00 PM', timeFri: '5:00 AM – 1:00 PM', tasks: ['Morning Broadcast Report', 'FO Report'] },
-  mid1:  { label: 'Mid-day Shift', time: '9:00 AM – 5:00 PM', timeFri: '9:00 AM – 5:00 PM', tasks: [] },
-  mid2:  { label: 'Mid-day Shift', time: '7:00 AM – 3:00 PM', timeFri: '7:00 AM – 3:00 PM', tasks: [] },
-  late:  { label: 'Late Shift', time: '12:15 PM – 9:00 PM', timeFri: '10:00 AM – 7:00 PM', tasks: ['Evening Broadcast Report'] }
-};
+// Default weekly rotation for Early person: Mon/Wed=Wires, Tue/Thu=Papers, Fri=Randoms
+const DEFAULT_EARLY_COVERAGE = { 1: 'Wires', 2: 'Papers', 3: 'Wires', 4: 'Papers', 5: 'Randoms' };
 
 // --- State ---
 let teamMembers = ['Kelly', 'Gabriel', 'Stef', 'April'];
 let weekDefaultStaffing = 4;
-let weekStartDate = null; // Monday of current week
+let weekStartDate = null;
 let selectedDayIndex = 0; // 0=Mon..4=Fri
 
-// Per-day state: keyed by "YYYY-MM-DD"
-// Each entry: { staffingOverride: 0|2|3|4, shifts: {early:'Name',...}, coverage: {Papers:'early',...}, notes: '' }
+// Per-day state keyed by "YYYY-MM-DD"
+// { staffingOverride, early: {person,note}, mid1: {person,note}, mid2: {person,note}, late: {person,note},
+//   coverage: {Papers:'early'|'mid'|'late', ...}, dayNotes }
 let dayStates = {};
 
 // --- Helpers ---
-function dateToKey(date) {
-  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+function dateToKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
-
 function getMonday(d) {
-  const date = new Date(d);
-  const day = date.getDay();
-  const diff = day === 0 ? -6 : 1 - day; // Monday
-  date.setDate(date.getDate() + diff);
-  date.setHours(0, 0, 0, 0);
-  return date;
+  const date = new Date(d); const day = date.getDay();
+  date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day));
+  date.setHours(0,0,0,0); return date;
 }
-
 function getWeekDates() {
   const dates = [];
-  for (let i = 0; i < 5; i++) {
-    const d = new Date(weekStartDate);
-    d.setDate(d.getDate() + i);
-    dates.push(d);
-  }
+  for (let i = 0; i < 5; i++) { const d = new Date(weekStartDate); d.setDate(d.getDate() + i); dates.push(d); }
   return dates;
 }
-
-function getSelectedDate() {
-  const dates = getWeekDates();
-  return dates[selectedDayIndex];
-}
-
+function getSelectedDate() { return getWeekDates()[selectedDayIndex]; }
 function getEffectiveStaffing(dateKey) {
   const ds = dayStates[dateKey];
-  if (ds && ds.staffingOverride && ds.staffingOverride > 0) return ds.staffingOverride;
-  return weekDefaultStaffing;
+  return (ds && ds.staffingOverride > 0) ? ds.staffingOverride : weekDefaultStaffing;
 }
-
-function getActiveShiftKeys(staffing) {
-  if (staffing === 2) return ['early', 'late'];
-  if (staffing === 3) return ['early', 'mid1', 'late'];
-  return ['early', 'mid1', 'mid2', 'late'];
-}
-
-function isFriday(date) {
-  return date.getDay() === 5;
-}
-
-// Coverage rotation
-function getCoverageRotation4(dayOfWeek) {
-  const offset = (dayOfWeek - 1) % 3;
-  return { early: COVERAGE_AREAS[offset], mid1: COVERAGE_AREAS[(offset + 1) % 3], mid2: COVERAGE_AREAS[(offset + 2) % 3] };
-}
-
-function getCoverageRotation3(dayOfWeek) {
-  const offset = (dayOfWeek - 1) % 3;
-  return { early: COVERAGE_AREAS[offset], mid1: COVERAGE_AREAS[(offset + 1) % 3], split: COVERAGE_AREAS[(offset + 2) % 3] };
-}
-
+function isFriday(d) { return d.getDay() === 5; }
 function ensureDayState(dateKey) {
-  if (!dayStates[dateKey]) {
-    dayStates[dateKey] = { staffingOverride: 0, shifts: {}, coverage: {}, notes: '' };
-  }
+  if (!dayStates[dateKey]) dayStates[dateKey] = { staffingOverride: 0, early: {}, mid1: {}, mid2: {}, late: {}, coverage: {}, dayNotes: '' };
   return dayStates[dateKey];
+}
+
+// Get the two remaining coverage areas for mid-shift given Early's area
+function getMidCoverage(earlyCoverage) {
+  return COVERAGE_AREAS.filter(a => a !== earlyCoverage);
+}
+
+// Default Early coverage for a day-of-week
+function getDefaultEarlyCoverage(dow) {
+  return DEFAULT_EARLY_COVERAGE[dow] || 'Papers';
 }
 
 // --- Persistence ---
 function saveAll() {
-  const data = {
-    teamMembers,
-    weekDefaultStaffing,
-    dayStates,
+  const data = { teamMembers, weekDefaultStaffing, dayStates,
     defPapers: document.getElementById('defPapers').value,
     defWires: document.getElementById('defWires').value,
-    defRandoms: document.getElementById('defRandoms').value
-  };
+    defRandoms: document.getElementById('defRandoms').value };
   localStorage.setItem('shiftBuilder', JSON.stringify(data));
 }
-
 function loadFromStorage() {
   const saved = localStorage.getItem('shiftBuilder');
   if (!saved) return;
@@ -275,7 +244,6 @@ function loadFromStorage() {
   if (data.weekDefaultStaffing) weekDefaultStaffing = data.weekDefaultStaffing;
   if (data.dayStates) dayStates = data.dayStates;
 }
-
 function loadDefinitions() {
   const saved = localStorage.getItem('shiftBuilder');
   if (!saved) return;
@@ -285,17 +253,34 @@ function loadDefinitions() {
   if (data.defRandoms) document.getElementById('defRandoms').value = data.defRandoms;
 }
 
-// --- Save current day's form state back to dayStates ---
 function saveDayState() {
   const date = getSelectedDate();
   const dateKey = dateToKey(date);
   const ds = ensureDayState(dateKey);
 
-  // Shifts
-  ds.shifts = {};
-  document.querySelectorAll('#shiftContainer select').forEach(sel => {
-    if (sel.value) ds.shifts[sel.dataset.shift] = sel.value;
-  });
+  // Early
+  const earlyPerson = document.getElementById('sel_early');
+  const earlyNote = document.getElementById('note_early');
+  if (earlyPerson) ds.early = { person: earlyPerson.value, note: earlyNote ? earlyNote.value : '' };
+
+  // Mid1
+  const mid1Person = document.getElementById('sel_mid1');
+  const mid1Note = document.getElementById('note_mid');
+  if (mid1Person) ds.mid1 = { person: mid1Person.value, note: '' };
+
+  // Mid2
+  const mid2Person = document.getElementById('sel_mid2');
+  if (mid2Person) ds.mid2 = { person: mid2Person.value, note: '' };
+
+  // Mid shared note
+  if (mid1Note) {
+    ds.midNote = mid1Note.value;
+  }
+
+  // Late
+  const latePerson = document.getElementById('sel_late');
+  const lateNote = document.getElementById('note_late');
+  if (latePerson) ds.late = { person: latePerson.value, note: lateNote ? lateNote.value : '' };
 
   // Coverage
   ds.coverage = {};
@@ -303,8 +288,8 @@ function saveDayState() {
     ds.coverage[sel.dataset.area] = sel.value;
   });
 
-  // Notes
-  ds.notes = document.getElementById('specialNotes').value;
+  // Day notes
+  ds.dayNotes = document.getElementById('dayNotes').value;
 
   saveAll();
 }
@@ -316,108 +301,55 @@ function renderTeam() {
   teamMembers.forEach((name, i) => {
     const div = document.createElement('div');
     div.className = 'team-member';
-    div.innerHTML = `<input type="text" value="${escapeAttr(name)}" onchange="updateMember(${i}, this.value)" onfocus="this.select()">
+    div.innerHTML = `<input type="text" value="${esc(name)}" onchange="updateMember(${i}, this.value)" onfocus="this.select()">
       <button class="btn-danger" onclick="removeMember(${i})">&times;</button>`;
     container.appendChild(div);
   });
 }
-
-function addTeamMember() {
-  teamMembers.push('New Member');
-  renderTeam();
-  renderDayContent();
-  saveAll();
-}
-
-function removeMember(i) {
-  if (teamMembers.length <= 2) return;
-  teamMembers.splice(i, 1);
-  renderTeam();
-  renderDayContent();
-  saveAll();
-}
-
-function updateMember(i, val) {
-  teamMembers[i] = val;
-  renderDayContent();
-  saveAll();
-}
+function addTeamMember() { teamMembers.push('New Member'); renderTeam(); renderDayContent(); saveAll(); }
+function removeMember(i) { if (teamMembers.length <= 2) return; teamMembers.splice(i, 1); renderTeam(); renderDayContent(); saveAll(); }
+function updateMember(i, val) { teamMembers[i] = val; renderDayContent(); saveAll(); }
 
 // --- Week Default Staffing ---
 function setWeekStaffing(level) {
   weekDefaultStaffing = level;
-  document.querySelectorAll('#weekStaffingBtns button').forEach((btn, i) => {
-    btn.className = (i + 2 === level) ? 'active' : '';
-  });
-  renderDayContent();
-  saveAll();
+  document.querySelectorAll('#weekStaffingBtns button').forEach((btn, i) => { btn.className = (i + 2 === level) ? 'active' : ''; });
+  renderDayContent(); saveAll();
 }
 
 // --- Week Navigation ---
-function initWeek() {
-  weekStartDate = getMonday(new Date());
-  renderWeek();
-}
-
-function changeWeek(delta) {
-  saveDayState();
-  weekStartDate.setDate(weekStartDate.getDate() + delta * 7);
-  renderWeek();
-}
-
+function initWeek() { weekStartDate = getMonday(new Date()); renderWeek(); }
+function changeWeek(delta) { saveDayState(); weekStartDate.setDate(weekStartDate.getDate() + delta * 7); renderWeek(); }
 function goToThisWeek() {
-  saveDayState();
-  weekStartDate = getMonday(new Date());
-  // Select today's index (0=Mon..4=Fri), or Monday if weekend
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-  selectedDayIndex = (dayOfWeek >= 1 && dayOfWeek <= 5) ? dayOfWeek - 1 : 0;
+  saveDayState(); weekStartDate = getMonday(new Date());
+  const dow = new Date().getDay();
+  selectedDayIndex = (dow >= 1 && dow <= 5) ? dow - 1 : 0;
   renderWeek();
 }
 
 function renderWeek() {
   const dates = getWeekDates();
-  const endDate = dates[4];
-
-  // Week label
   const opts = { month: 'short', day: 'numeric' };
-  const startStr = weekStartDate.toLocaleDateString('en-US', opts);
-  const endStr = endDate.toLocaleDateString('en-US', { ...opts, year: 'numeric' });
-  document.getElementById('weekLabel').textContent = `Week of ${startStr} – ${endStr}`;
+  document.getElementById('weekLabel').textContent =
+    `Week of ${weekStartDate.toLocaleDateString('en-US', opts)} – ${dates[4].toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
 
-  // Day tabs
   const tabsContainer = document.getElementById('dayTabs');
   tabsContainer.innerHTML = '';
   dates.forEach((d, i) => {
     const tab = document.createElement('button');
     const fri = d.getDay() === 5;
     tab.className = 'day-tab' + (i === selectedDayIndex ? ' active' : '') + (fri ? ' friday' : '');
-    tab.innerHTML = `${SHORT_DAYS[d.getDay()]}<span class="tab-date">${d.getMonth() + 1}/${d.getDate()}</span>`;
+    tab.innerHTML = `${SHORT_DAYS[d.getDay()]}<span class="tab-date">${d.getMonth()+1}/${d.getDate()}</span>`;
     tab.onclick = () => selectDay(i);
     tabsContainer.appendChild(tab);
   });
-
   renderDayContent();
 }
 
 function selectDay(index) {
   saveDayState();
   selectedDayIndex = index;
-
-  // Update tab active state
-  document.querySelectorAll('.day-tab').forEach((tab, i) => {
-    tab.classList.toggle('active', i === index);
-  });
-
-  // Update border color
-  const date = getSelectedDate();
-  const content = document.getElementById('dayContent');
-  content.className = 'day-content' + (isFriday(date) ? ' friday-border' : '');
-
-  // Update tab border color
-  const fri = isFriday(date);
-  content.style.borderColor = fri ? '#d97706' : '#2563eb';
-
+  document.querySelectorAll('.day-tab').forEach((tab, i) => tab.classList.toggle('active', i === index));
   renderDayContent();
 }
 
@@ -427,94 +359,116 @@ function renderDayContent() {
   const dateKey = dateToKey(date);
   const ds = ensureDayState(dateKey);
   const fri = isFriday(date);
+  const staffing = getEffectiveStaffing(dateKey);
+  const dow = date.getDay();
 
-  // Update content border
+  // Border
   const content = document.getElementById('dayContent');
   content.className = 'day-content' + (fri ? ' friday-border' : '');
 
   // Staffing buttons
-  const effectiveStaffing = getEffectiveStaffing(dateKey);
   const override = ds.staffingOverride || 0;
   document.querySelectorAll('#dayStaffingBtns button').forEach((btn, i) => {
-    const val = [0, 2, 3, 4][i];
-    btn.className = (val === override) ? 'active' : '';
+    btn.className = ([0,2,3,4][i] === override) ? 'active' : '';
   });
-  document.getElementById('staffingInfo').textContent =
-    override === 0 ? `(Using week default: ${weekDefaultStaffing} people)` : '';
+  document.getElementById('staffingInfo').textContent = override === 0 ? `(Using week default: ${weekDefaultStaffing} people)` : '';
 
   // Shifts
-  renderShifts(date, dateKey, effectiveStaffing, ds);
+  renderShifts(date, dateKey, staffing, ds, dow, fri);
 
   // Coverage
-  renderCoverage(date, dateKey, effectiveStaffing, ds);
+  renderCoverage(date, dateKey, staffing, ds, dow, fri);
 
   // Notes
-  document.getElementById('specialNotes').value = ds.notes || '';
+  document.getElementById('dayNotes').value = ds.dayNotes || '';
 
-  // Hide preview when switching days
+  // Hide preview
   document.getElementById('emailPreview').style.display = 'none';
 }
 
 function setDayStaffing(level) {
-  const date = getSelectedDate();
-  const dateKey = dateToKey(date);
-  const ds = ensureDayState(dateKey);
-  ds.staffingOverride = level;
-  saveAll();
-  renderDayContent();
+  const dateKey = dateToKey(getSelectedDate());
+  ensureDayState(dateKey).staffingOverride = level;
+  saveAll(); renderDayContent();
+}
+
+function memberOptions(selectedVal) {
+  return ['<option value="">— Select —</option>']
+    .concat(teamMembers.map(m => `<option value="${esc(m)}" ${selectedVal === m ? 'selected' : ''}>${escHtml(m)}</option>`))
+    .join('');
 }
 
 // --- Shifts ---
-function renderShifts(date, dateKey, staffing, ds) {
+function renderShifts(date, dateKey, staffing, ds, dow, fri) {
   const container = document.getElementById('shiftContainer');
-  const keys = getActiveShiftKeys(staffing);
-  const fri = isFriday(date);
-
   container.innerHTML = '';
-  keys.forEach(key => {
-    const shift = SHIFTS[key];
-    const time = fri ? shift.timeFri : shift.time;
-    const row = document.createElement('div');
-    row.className = 'shift-row';
 
-    let taskHtml = '';
-    if (shift.tasks.length) {
-      taskHtml = `<div class="shift-tasks">${shift.tasks.join(', ')}</div>`;
+  // EARLY
+  const earlyCard = document.createElement('div');
+  earlyCard.className = 'shift-card';
+  earlyCard.innerHTML = `
+    <h4>EARLY SHIFT</h4>
+    <div class="shift-time">5:00 AM – 1:00 PM &nbsp;|&nbsp; Morning Broadcast @ 8am &nbsp;|&nbsp; Morning FO Report @ 9am</div>
+    <div class="shift-fields">
+      <label>Person:</label>
+      <select id="sel_early" onchange="saveDayState()">${memberOptions(ds.early?.person)}</select>
+    </div>
+    <div class="shift-note">
+      <label>Note (e.g. "Has all until mid-shift people are on"):</label>
+      <textarea id="note_early" oninput="saveDayState()" placeholder="Has all until mid-shift people are on">${escHtml(ds.early?.note || '')}</textarea>
+    </div>`;
+  container.appendChild(earlyCard);
+
+  // MID-DAY (only for 3 or 4 people)
+  if (staffing >= 3) {
+    const midCard = document.createElement('div');
+    midCard.className = 'shift-card';
+    let midHtml = `<h4>MID-DAY SHIFT</h4>`;
+    if (staffing === 4) {
+      midHtml += `<div class="shift-time">Person 1: 9:00 AM – 5:00 PM &nbsp;|&nbsp; Person 2: 7:00 AM – 3:00 PM</div>`;
+      midHtml += `<div class="shift-fields">
+        <label>Person 1:</label>
+        <select id="sel_mid1" onchange="saveDayState()">${memberOptions(ds.mid1?.person)}</select>
+        <label style="margin-left:12px;">Person 2:</label>
+        <select id="sel_mid2" onchange="saveDayState()">${memberOptions(ds.mid2?.person)}</select>
+      </div>`;
+    } else {
+      midHtml += `<div class="shift-time">9:00 AM – 5:00 PM</div>`;
+      midHtml += `<div class="shift-fields">
+        <label>Person:</label>
+        <select id="sel_mid1" onchange="saveDayState()">${memberOptions(ds.mid1?.person)}</select>
+      </div>`;
     }
+    midHtml += `<div class="shift-note">
+      <label>Note (e.g. "Kelly first on POTUS speaking; then Gabe later half of shift"):</label>
+      <textarea id="note_mid" oninput="saveDayState()" placeholder="">${escHtml(ds.midNote || '')}</textarea>
+    </div>`;
+    midCard.innerHTML = midHtml;
+    container.appendChild(midCard);
+  }
 
-    let fridayNote = '';
-    if (fri && key === 'early') {
-      fridayNote = `<div class="friday-note">Coverage handed off to Late at 10 AM</div>`;
-    }
-    if (fri && key === 'late') {
-      fridayNote = `<div class="friday-note">Takes over Early's coverage at 10 AM</div>`;
-    }
-
-    const savedVal = ds.shifts[key] || '';
-    const options = ['<option value="">— Select —</option>']
-      .concat(teamMembers.map(m => `<option value="${escapeAttr(m)}" ${savedVal === m ? 'selected' : ''}>${escapeHtml(m)}</option>`))
-      .join('');
-
-    row.innerHTML = `
-      <div>
-        <div class="shift-label">${shift.label}${key === 'mid2' ? ' (Alt)' : ''}</div>
-        <div class="shift-time">${time}</div>
-        ${taskHtml}
-        ${fridayNote}
-      </div>
-      <select data-shift="${key}" onchange="saveDayState()">${options}</select>
-      <div></div>
-    `;
-    container.appendChild(row);
-  });
+  // LATE
+  const lateCard = document.createElement('div');
+  lateCard.className = 'shift-card';
+  const lateTime = fri ? '10:00 AM – 7:00 PM' : '12:15 PM – 9:00 PM';
+  lateCard.innerHTML = `
+    <h4>LATE SHIFT</h4>
+    <div class="shift-time">${lateTime} &nbsp;|&nbsp; Evening Broadcast to RA @ 4:30pm</div>
+    ${fri ? '<div class="friday-note">Friday: Takes over Early\'s coverage when logging on at 10 AM</div>' : ''}
+    <div class="shift-fields">
+      <label>Person:</label>
+      <select id="sel_late" onchange="saveDayState()">${memberOptions(ds.late?.person)}</select>
+    </div>
+    <div class="shift-note">
+      <label>Note:</label>
+      <textarea id="note_late" oninput="saveDayState()" placeholder="Takes early-shift outlets once their shift ends and outlets as each mid-shift person finishes shift">${escHtml(ds.late?.note || '')}</textarea>
+    </div>`;
+  container.appendChild(lateCard);
 }
 
 // --- Coverage ---
-function renderCoverage(date, dateKey, staffing, ds) {
+function renderCoverage(date, dateKey, staffing, ds, dow, fri) {
   const container = document.getElementById('coverageContainer');
-  const dow = date.getDay();
-  const fri = dow === 5;
-
   container.innerHTML = '';
 
   if (staffing === 2) {
@@ -522,206 +476,255 @@ function renderCoverage(date, dateKey, staffing, ds) {
     return;
   }
 
-  if (staffing === 4) {
-    const rot = getCoverageRotation4(dow);
-    const suggestedMap = {};
-    suggestedMap['Papers'] = rot.early === 'Papers' ? 'early' : rot.mid1 === 'Papers' ? 'mid1' : 'mid2';
-    suggestedMap['Wires'] = rot.early === 'Wires' ? 'early' : rot.mid1 === 'Wires' ? 'mid1' : 'mid2';
-    suggestedMap['Randoms'] = rot.early === 'Randoms' ? 'early' : rot.mid1 === 'Randoms' ? 'mid1' : 'mid2';
-    const shiftLabels = { early: 'Early', mid1: 'Mid-day 1', mid2: 'Mid-day 2' };
+  const defaultEarly = getDefaultEarlyCoverage(dow);
+  const midAreas = getMidCoverage(defaultEarly);
 
-    COVERAGE_AREAS.forEach(area => {
-      const row = document.createElement('div');
-      row.className = 'coverage-row';
-      const val = ds.coverage[area] || suggestedMap[area];
-      const options = ['early', 'mid1', 'mid2'].map(k =>
-        `<option value="${k}" ${val === k ? 'selected' : ''}>${shiftLabels[k]}</option>`
-      ).join('');
-      row.innerHTML = `<label>${area}</label><select data-area="${area}" onchange="saveDayState()">${options}</select>`;
-      container.appendChild(row);
-    });
-  } else if (staffing === 3) {
-    const rot = getCoverageRotation3(dow);
-    const shiftLabels = { early: 'Early', mid1: 'Mid-day', split: 'Split (Early & Mid-day)' };
-    const suggestedMap = {};
-    suggestedMap[rot.early] = 'early';
-    suggestedMap[rot.mid1] = 'mid1';
-    suggestedMap[rot.split] = 'split';
+  // For 3 or 4 people: Early gets one, Mid gets the other two, Late takes Early's
+  const covLabels = { early: 'Early', mid: 'Mid-day', late: 'Late' };
 
-    COVERAGE_AREAS.forEach(area => {
-      const row = document.createElement('div');
-      row.className = 'coverage-row';
-      const val = ds.coverage[area] || suggestedMap[area] || 'early';
-      const options = ['early', 'mid1', 'split'].map(k =>
-        `<option value="${k}" ${val === k ? 'selected' : ''}>${shiftLabels[k]}</option>`
-      ).join('');
-      row.innerHTML = `<label>${area}</label><select data-area="${area}" onchange="saveDayState()">${options}</select>`;
-      container.appendChild(row);
-    });
-  }
+  COVERAGE_AREAS.forEach(area => {
+    const row = document.createElement('div');
+    row.className = 'coverage-row';
+    // Default suggestion
+    let suggested = 'mid';
+    if (area === defaultEarly) suggested = 'early';
+    const val = ds.coverage[area] || suggested;
+    const options = ['early', 'mid', 'late'].map(k =>
+      `<option value="${k}" ${val === k ? 'selected' : ''}>${covLabels[k]}</option>`
+    ).join('');
+    row.innerHTML = `<label>${area}</label><select data-area="${area}" onchange="saveDayState()">${options}</select>`;
+    container.appendChild(row);
+  });
+
+  // Info text
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:0.8rem; color:#888; margin-top:8px;';
+  info.textContent = 'Default rotation: Early gets one area, Mid-day shares the other two, Late takes Early\'s area.';
+  container.appendChild(info);
 
   if (fri) {
     const note = document.createElement('div');
     note.className = 'friday-note';
-    note.style.marginTop = '8px';
-    note.textContent = 'Friday: Late shift takes over Early\'s coverage at 10 AM.';
+    note.style.marginTop = '6px';
+    note.textContent = 'Friday: Late takes Early\'s coverage at 10 AM. Early moves to RR/POTUS speaking.';
     container.appendChild(note);
   }
 }
 
-// --- Generate Email ---
-function generateEmail() {
+// --- Generate Day Email ---
+function generateDayEmail() {
   saveDayState();
   const date = getSelectedDate();
+  const html = buildDayHtml(date);
+  showPreview(html, date);
+}
+
+function buildDayHtml(date) {
   const dateKey = dateToKey(date);
-  const ds = dayStates[dateKey];
+  const ds = ensureDayState(dateKey);
   const dayName = DAY_NAMES[date.getDay()];
-  const dateStr = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const fri = isFriday(date);
   const staffing = getEffectiveStaffing(dateKey);
-  const keys = getActiveShiftKeys(staffing);
 
-  // Shift assignments
-  const shiftAssignments = {};
-  keys.forEach(k => { shiftAssignments[k] = ds.shifts[k] || '(unassigned)'; });
-
-  // Coverage map: shift -> [areas]
-  const shiftCoverage = {};
-  if (staffing === 2) {
-    shiftCoverage.early = ['All outlets (Papers, Wires, Randoms)'];
-    shiftCoverage.late = ['All outlets (Papers, Wires, Randoms)'];
-  } else {
-    COVERAGE_AREAS.forEach(area => {
-      const assignedTo = ds.coverage[area];
-      if (!assignedTo) return;
-      if (assignedTo === 'split') {
-        if (!shiftCoverage.early) shiftCoverage.early = [];
-        if (!shiftCoverage.mid1) shiftCoverage.mid1 = [];
-        shiftCoverage.early.push(area + ' (split)');
-        shiftCoverage.mid1.push(area + ' (split)');
-      } else {
-        if (!shiftCoverage[assignedTo]) shiftCoverage[assignedTo] = [];
-        shiftCoverage[assignedTo].push(area);
-      }
-    });
-  }
-
-  // Build HTML email
-  let html = `<div style="font-family: Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">`;
-  html += `<p style="font-size: 16px; font-weight: bold; margin-bottom: 16px;">${dayName}, ${dateStr}</p>`;
-
-  keys.forEach(key => {
-    const shift = SHIFTS[key];
-    const time = fri ? shift.timeFri : shift.time;
-    const name = shiftAssignments[key];
-    const label = key === 'mid2' ? shift.label + ' (Alt)' : shift.label;
-
-    html += `<p style="margin: 12px 0 4px 0;"><strong>${label.toUpperCase()} (${time}): ${name}</strong></p>`;
-    html += `<ul style="margin: 0; padding-left: 24px;">`;
-
-    shift.tasks.forEach(t => { html += `<li>${t}</li>`; });
-
-    if (shiftCoverage[key]) {
-      html += `<li>Coverage: ${shiftCoverage[key].join(', ')}</li>`;
-    }
-
-    if (fri && key === 'early') {
-      html += `<li><em>Coverage handed off to Late at 10:00 AM</em></li>`;
-    }
-    if (fri && key === 'late') {
-      const earlyCov = shiftCoverage.early ? shiftCoverage.early.join(', ') : '';
-      html += `<li><em>Takes over Early's coverage${earlyCov ? ' (' + earlyCov + ')' : ''} at 10:00 AM</em></li>`;
-    }
-
-    html += `</ul>`;
+  // Coverage map: which areas belong to each shift
+  const earlyAreas = [], midAreas = [], lateAreas = [];
+  COVERAGE_AREAS.forEach(area => {
+    const assigned = ds.coverage[area] || 'mid';
+    if (assigned === 'early') earlyAreas.push(area);
+    else if (assigned === 'late') lateAreas.push(area);
+    else midAreas.push(area);
   });
 
-  const notes = ds.notes || '';
-  if (notes.trim()) {
-    html += `<p style="margin-top: 16px;"><strong>NOTES:</strong></p>`;
-    html += `<p style="white-space: pre-wrap;">${escapeHtml(notes)}</p>`;
+  let lines = [];
+  lines.push(`<strong>${dayName}</strong>`);
+
+  // EARLY
+  const earlyName = ds.early?.person || '(TBD)';
+  const earlyCovStr = staffing === 2 ? 'All outlets' : earlyAreas.join('/') || '(none)';
+  let earlyLine = `* EARLY: ${earlyName} - ${earlyCovStr}`;
+  if (ds.early?.note) earlyLine += `  (Note: ${ds.early.note})`;
+  lines.push(earlyLine);
+  lines.push(`   * Morning Broadcast @ 8am`);
+  lines.push(`   * Morning FO report @ 9am`);
+  if (fri) lines.push(`   * Moves to RR/POTUS speaking once Late-shift person logs on`);
+
+  // MID
+  if (staffing >= 3) {
+    const mid1Name = ds.mid1?.person || '(TBD)';
+    let midLabel, midCovStr;
+    if (staffing === 4) {
+      const mid2Name = ds.mid2?.person || '(TBD)';
+      midLabel = `${mid1Name}/${mid2Name}`;
+    } else {
+      midLabel = mid1Name;
+    }
+    midCovStr = midAreas.join('/') || '(none)';
+    lines.push(`* MID: ${midLabel} - ${midCovStr}`);
+    if (ds.midNote) lines.push(`   * ${ds.midNote}`);
   }
 
+  // LATE
+  const lateName = ds.late?.person || '(TBD)';
+  const lateCovStr = staffing === 2 ? 'All outlets' : (lateAreas.length > 0 ? lateAreas.join('/') : earlyAreas.join('/'));
+  let lateLabel = `* LATE: ${lateName}`;
+  if (fri) {
+    lateLabel += ` - Takes early-shift person's outlets once logged on`;
+  } else if (lateCovStr) {
+    lateLabel += ` - ${lateCovStr}`;
+  }
+  lines.push(lateLabel);
+  lines.push(`   * Evening Broadcast to RA @ 4:30pm`);
+  if (ds.late?.note) lines.push(`   * (Note: ${ds.late.note})`);
+
+  return lines.join('\n');
+}
+
+function showPreview(text, singleDate) {
+  const preview = document.getElementById('emailPreview');
+  const contentEl = document.getElementById('emailContent');
+
+  // Build full HTML with definitions
+  let full = text;
   const defP = document.getElementById('defPapers').value.trim();
   const defW = document.getElementById('defWires').value.trim();
   const defR = document.getElementById('defRandoms').value.trim();
   if (defP || defW || defR) {
-    html += `<p style="margin-top: 16px;"><strong>COVERAGE DEFINITIONS:</strong></p>`;
-    html += `<ul style="padding-left: 24px;">`;
-    if (defP) html += `<li><strong>Papers:</strong> ${escapeHtml(defP)}</li>`;
-    if (defW) html += `<li><strong>Wires:</strong> ${escapeHtml(defW)}</li>`;
-    if (defR) html += `<li><strong>Randoms:</strong> ${escapeHtml(defR)}</li>`;
-    html += `</ul>`;
+    full += '\n\n';
+    if (defP) full += `<strong>Papers</strong>\n${defP}\n\n`;
+    if (defW) full += `<strong>Wires</strong>\n${defW}\n\n`;
+    if (defR) full += `<strong>Randoms</strong>\n${defR}`;
   }
 
-  html += `</div>`;
-
-  const preview = document.getElementById('emailPreview');
-  document.getElementById('emailContent').innerHTML = html;
+  contentEl.innerHTML = `<pre style="font-family: Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${full}</pre>`;
   preview.style.display = 'block';
-  preview.dataset.html = html;
-  preview.dataset.subject = `Shift Coverage – ${dayName}, ${dateStr}`;
+
+  // For clipboard
+  preview.dataset.text = full.replace(/<strong>/g, '').replace(/<\/strong>/g, '');
+  preview.dataset.html = `<div style="font-family: Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${full}</div>`;
+
+  if (singleDate) {
+    const dayName = DAY_NAMES[singleDate.getDay()];
+    const dateStr = singleDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    preview.dataset.subject = `Shift Coverage – ${dayName}, ${dateStr}`;
+  } else {
+    const dates = getWeekDates();
+    const startStr = weekStartDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const endStr = dates[4].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    preview.dataset.subject = `Shift Coverage – Week of ${startStr} – ${endStr}`;
+  }
 }
 
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// --- Generate Week Email ---
+function generateWeekEmail() {
+  saveDayState();
+  const dates = getWeekDates();
+
+  // Group days with identical schedules
+  const groups = [];
+  const used = new Set();
+
+  for (let i = 0; i < 5; i++) {
+    if (used.has(i)) continue;
+    const group = [i];
+    used.add(i);
+    for (let j = i + 1; j < 5; j++) {
+      if (used.has(j)) continue;
+      if (daysMatch(dates[i], dates[j])) {
+        group.push(j);
+        used.add(j);
+      }
+    }
+    groups.push(group);
+  }
+
+  let allLines = [];
+  groups.forEach((group, gi) => {
+    const dayLabels = group.map(i => DAY_NAMES[dates[i].getDay()]);
+    // Use the first day as representative
+    const repDate = dates[group[0]];
+    const text = buildDayHtml(repDate);
+
+    // Replace the day name line with grouped label
+    const groupLabel = dayLabels.join('/');
+    const replaced = text.replace(/^<strong>[^<]+<\/strong>/, `<strong>${groupLabel}</strong>`);
+
+    if (gi > 0) allLines.push('');
+    allLines.push(replaced);
+  });
+
+  showPreview(allLines.join('\n'), null);
 }
 
-function escapeAttr(str) {
-  return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Check if two dates have the same schedule
+function daysMatch(d1, d2) {
+  const k1 = dateToKey(d1), k2 = dateToKey(d2);
+  const s1 = ensureDayState(k1), s2 = ensureDayState(k2);
+  const st1 = getEffectiveStaffing(k1), st2 = getEffectiveStaffing(k2);
+  if (st1 !== st2) return false;
+
+  // Compare shift people
+  if ((s1.early?.person || '') !== (s2.early?.person || '')) return false;
+  if ((s1.mid1?.person || '') !== (s2.mid1?.person || '')) return false;
+  if ((s1.mid2?.person || '') !== (s2.mid2?.person || '')) return false;
+  if ((s1.late?.person || '') !== (s2.late?.person || '')) return false;
+
+  // Compare notes
+  if ((s1.early?.note || '') !== (s2.early?.note || '')) return false;
+  if ((s1.midNote || '') !== (s2.midNote || '')) return false;
+  if ((s1.late?.note || '') !== (s2.late?.note || '')) return false;
+
+  // Compare coverage
+  for (const area of COVERAGE_AREAS) {
+    if ((s1.coverage[area] || 'mid') !== (s2.coverage[area] || 'mid')) return false;
+  }
+
+  // Friday has different late shift time, so never group with non-Friday
+  if (isFriday(d1) !== isFriday(d2)) return false;
+
+  return true;
 }
 
+// --- Clipboard ---
 async function copyToClipboard() {
   const preview = document.getElementById('emailPreview');
   const html = preview.dataset.html;
-  const subject = preview.dataset.subject;
-
+  const text = preview.dataset.text;
   try {
-    const blob = new Blob([html], { type: 'text/html' });
-    const textBlob = new Blob([subject + '\n\n' + document.getElementById('emailContent').innerText], { type: 'text/plain' });
     await navigator.clipboard.write([
-      new ClipboardItem({ 'text/html': blob, 'text/plain': textBlob })
+      new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })
     ]);
     showCopyFeedback();
   } catch (e) {
     const ta = document.createElement('textarea');
-    ta.value = document.getElementById('emailContent').innerText;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
     showCopyFeedback();
   }
 }
-
 function showCopyFeedback() {
   const fb = document.getElementById('copyFeedback');
-  fb.style.display = 'inline';
-  setTimeout(() => { fb.style.display = 'none'; }, 2000);
+  fb.style.display = 'inline'; setTimeout(() => fb.style.display = 'none', 2000);
 }
+
+// --- Escape ---
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // --- Init ---
 function init() {
   loadFromStorage();
-
-  // Set week staffing buttons
   document.querySelectorAll('#weekStaffingBtns button').forEach((btn, i) => {
     btn.className = (i + 2 === weekDefaultStaffing) ? 'active' : '';
   });
-
   renderTeam();
   initWeek();
-
-  // Select today if it's a weekday
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-  if (dayOfWeek >= 1 && dayOfWeek <= 5) selectedDayIndex = dayOfWeek - 1;
+  const dow = new Date().getDay();
+  if (dow >= 1 && dow <= 5) selectedDayIndex = dow - 1;
   renderWeek();
-
-  // Load definitions after DOM is ready
   loadDefinitions();
-
-  // Save definitions on change
   ['defPapers', 'defWires', 'defRandoms'].forEach(id => {
     document.getElementById(id).addEventListener('input', saveAll);
   });
