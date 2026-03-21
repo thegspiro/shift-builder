@@ -78,6 +78,35 @@
   .sub-section h3 { font-size: 0.95rem; color: #555; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
 
   .generate-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* Equipment Check Templates */
+  .check-template-list { margin-bottom: 12px; }
+  .check-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type="text"] { flex: 1; }
+  .check-item select { min-width: 100px; }
+  .check-shift-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .check-shift-badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
+  .check-shift-badge.early { background: #dbeafe; color: #1e40af; }
+  .check-shift-badge.mid { background: #fef3c7; color: #92400e; }
+  .check-shift-badge.late { background: #ede9fe; color: #5b21b6; }
+  .check-shift-badge.all { background: #d1fae5; color: #065f46; }
+
+  /* Preview Modal */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: #fff; border-radius: 10px; padding: 24px; max-width: 700px; width: 90%; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+  .modal h3 { margin-bottom: 16px; font-size: 1.2rem; }
+  .modal-close { float: right; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #888; padding: 0 4px; }
+  .modal-close:hover { color: #333; }
+  .preview-shift-section { margin-bottom: 16px; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb; }
+  .preview-shift-section h4 { margin-bottom: 8px; font-size: 0.95rem; }
+  .preview-shift-section.early { border-left: 4px solid #2563eb; }
+  .preview-shift-section.mid { border-left: 4px solid #d97706; }
+  .preview-shift-section.late { border-left: 4px solid #7c3aed; }
+  .preview-check-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.9rem; }
+  .preview-check-item .check-box { width: 16px; height: 16px; border: 2px solid #ccc; border-radius: 3px; flex-shrink: 0; }
+  .preview-no-checks { color: #999; font-style: italic; font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -156,6 +185,26 @@
   </div>
 </div>
 
+<!-- Equipment Check Templates -->
+<div class="section">
+  <h2>Equipment Check Templates</h2>
+  <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">Define checks that need to be completed during each shift. Click "Preview Shift Checks" to see a checklist view for the current day.</p>
+  <div id="checkTemplateList" class="check-template-list"></div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <button class="btn-secondary" onclick="addCheckTemplate()">+ Add Check Item</button>
+    <button class="btn-primary" onclick="openShiftCheckPreview()">Preview Shift Checks</button>
+  </div>
+</div>
+
+<!-- Shift Check Preview Modal -->
+<div class="modal-overlay" id="checkPreviewModal" onclick="closeCheckPreviewModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCheckPreview()">&times;</button>
+    <h3 id="checkPreviewTitle">Shift Check Preview</h3>
+    <div id="checkPreviewContent"></div>
+  </div>
+</div>
+
 <!-- Coverage Definitions -->
 <div class="section">
   <h2>Coverage Definitions</h2>
@@ -230,7 +279,7 @@ function getDefaultEarlyCoverage(dow) {
 
 // --- Persistence ---
 function saveAll() {
-  const data = { teamMembers, weekDefaultStaffing, dayStates,
+  const data = { teamMembers, weekDefaultStaffing, dayStates, checkTemplates,
     defPapers: document.getElementById('defPapers').value,
     defWires: document.getElementById('defWires').value,
     defRandoms: document.getElementById('defRandoms').value };
@@ -713,13 +762,135 @@ function showCopyFeedback() {
 function esc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+// --- Equipment Check Templates ---
+let checkTemplates = [];
+
+function loadCheckTemplates() {
+  const saved = localStorage.getItem('shiftBuilder');
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  if (data.checkTemplates) checkTemplates = data.checkTemplates;
+}
+
+function saveCheckTemplates() {
+  const saved = localStorage.getItem('shiftBuilder');
+  const data = saved ? JSON.parse(saved) : {};
+  data.checkTemplates = checkTemplates;
+  localStorage.setItem('shiftBuilder', JSON.stringify(data));
+}
+
+function addCheckTemplate() {
+  checkTemplates.push({ name: '', shift: 'all' });
+  renderCheckTemplates();
+  saveCheckTemplates();
+}
+
+function removeCheckTemplate(index) {
+  checkTemplates.splice(index, 1);
+  renderCheckTemplates();
+  saveCheckTemplates();
+}
+
+function updateCheckTemplate(index, field, value) {
+  checkTemplates[index][field] = value;
+  renderCheckTemplates();
+  saveCheckTemplates();
+}
+
+function renderCheckTemplates() {
+  const container = document.getElementById('checkTemplateList');
+  container.innerHTML = '';
+  if (checkTemplates.length === 0) {
+    container.innerHTML = '<p style="color:#999; font-size:0.85rem; font-style:italic;">No check items defined yet. Click "+ Add Check Item" to get started.</p>';
+    return;
+  }
+  checkTemplates.forEach((check, i) => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    const shiftOptions = ['all', 'early', 'mid', 'late'].map(s => {
+      const labels = { all: 'All Shifts', early: 'Early', mid: 'Mid-day', late: 'Late' };
+      return `<option value="${s}" ${check.shift === s ? 'selected' : ''}>${labels[s]}</option>`;
+    }).join('');
+    div.innerHTML = `
+      <input type="text" value="${esc(check.name)}" placeholder="Check item description..."
+        onchange="updateCheckTemplate(${i}, 'name', this.value)">
+      <select onchange="updateCheckTemplate(${i}, 'shift', this.value)">${shiftOptions}</select>
+      <button class="btn-danger" onclick="removeCheckTemplate(${i})">&times;</button>`;
+    container.appendChild(div);
+  });
+}
+
+function openShiftCheckPreview() {
+  saveDayState();
+  const date = getSelectedDate();
+  const dateKey = dateToKey(date);
+  const ds = ensureDayState(dateKey);
+  const dayName = DAY_NAMES[date.getDay()];
+  const dateStr = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const staffing = getEffectiveStaffing(dateKey);
+
+  document.getElementById('checkPreviewTitle').textContent = `Shift Checks – ${dayName}, ${dateStr}`;
+
+  const content = document.getElementById('checkPreviewContent');
+  content.innerHTML = '';
+
+  if (checkTemplates.length === 0) {
+    content.innerHTML = '<p class="preview-no-checks">No check items defined. Add check items in the Equipment Check Templates section below.</p>';
+    document.getElementById('checkPreviewModal').classList.add('active');
+    return;
+  }
+
+  // Build sections per shift
+  const shifts = [
+    { key: 'early', label: 'Early Shift', time: '5:00 AM – 1:00 PM', person: ds.early?.person || '(TBD)' },
+  ];
+  if (staffing >= 3) {
+    let midPerson = ds.mid1?.person || '(TBD)';
+    if (staffing === 4 && ds.mid2?.person) midPerson += ' / ' + ds.mid2.person;
+    const midTime = staffing === 4 ? '7:00 AM – 5:00 PM' : '9:00 AM – 5:00 PM';
+    shifts.push({ key: 'mid', label: 'Mid-day Shift', time: midTime, person: midPerson });
+  }
+  const lateTime = isFriday(date) ? '10:00 AM – 7:00 PM' : '12:15 PM – 9:00 PM';
+  shifts.push({ key: 'late', label: 'Late Shift', time: lateTime, person: ds.late?.person || '(TBD)' });
+
+  shifts.forEach(shift => {
+    const checks = checkTemplates.filter(c => c.shift === 'all' || c.shift === shift.key);
+    if (checks.length === 0) return;
+
+    const section = document.createElement('div');
+    section.className = `preview-shift-section ${shift.key}`;
+    let checksHtml = checks.map(c =>
+      `<div class="preview-check-item"><div class="check-box"></div><span>${escHtml(c.name || '(unnamed)')}</span></div>`
+    ).join('');
+
+    section.innerHTML = `
+      <h4>${shift.label} <span style="font-weight:400; color:#888; font-size:0.85rem;">– ${shift.person} (${shift.time})</span></h4>
+      ${checksHtml}`;
+    content.appendChild(section);
+  });
+
+  document.getElementById('checkPreviewModal').classList.add('active');
+}
+
+function closeCheckPreview() {
+  document.getElementById('checkPreviewModal').classList.remove('active');
+}
+
+function closeCheckPreviewModal(event) {
+  if (event.target === document.getElementById('checkPreviewModal')) {
+    closeCheckPreview();
+  }
+}
+
 // --- Init ---
 function init() {
   loadFromStorage();
+  loadCheckTemplates();
   document.querySelectorAll('#weekStaffingBtns button').forEach((btn, i) => {
     btn.className = (i + 2 === weekDefaultStaffing) ? 'active' : '';
   });
   renderTeam();
+  renderCheckTemplates();
   initWeek();
   const dow = new Date().getDay();
   if (dow >= 1 && dow <= 5) selectedDayIndex = dow - 1;
