@@ -315,7 +315,8 @@ function removeMember(i) { if (teamMembers.length <= 2) return; teamMembers.spli
 function updateMember(i, val) {
   const oldName = teamMembers[i];
   teamMembers[i] = val;
-  Object.values(dayStates).forEach(ds => {
+  const ambiguous = !oldName || teamMembers.some((n, j) => j !== i && n === oldName);
+  if (!ambiguous) Object.values(dayStates).forEach(ds => {
     ['early', 'mid1', 'mid2', 'late'].forEach(shift => {
       if (ds[shift]?.person === oldName) ds[shift].person = val;
     });
