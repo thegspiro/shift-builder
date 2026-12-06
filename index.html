@@ -228,6 +228,10 @@ function getDefaultEarlyCoverage(dow) {
   return DEFAULT_EARLY_COVERAGE[dow] || 'Papers';
 }
 
+function getCoverage(ds, area, dow) {
+  return ds.coverage[area] || (area === getDefaultEarlyCoverage(dow) ? 'early' : 'mid');
+}
+
 // --- Persistence ---
 function saveAll() {
   const data = { teamMembers, weekDefaultStaffing, dayStates,
@@ -308,7 +312,16 @@ function renderTeam() {
 }
 function addTeamMember() { teamMembers.push('New Member'); renderTeam(); renderDayContent(); saveAll(); }
 function removeMember(i) { if (teamMembers.length <= 2) return; teamMembers.splice(i, 1); renderTeam(); renderDayContent(); saveAll(); }
-function updateMember(i, val) { teamMembers[i] = val; renderDayContent(); saveAll(); }
+function updateMember(i, val) {
+  const oldName = teamMembers[i];
+  teamMembers[i] = val;
+  Object.values(dayStates).forEach(ds => {
+    ['early', 'mid1', 'mid2', 'late'].forEach(shift => {
+      if (ds[shift]?.person === oldName) ds[shift].person = val;
+    });
+  });
+  renderDayContent(); saveAll();
+}
 
 // --- Week Default Staffing ---
 function setWeekStaffing(level) {
@@ -485,10 +498,7 @@ function renderCoverage(date, dateKey, staffing, ds, dow, fri) {
   COVERAGE_AREAS.forEach(area => {
     const row = document.createElement('div');
     row.className = 'coverage-row';
-    // Default suggestion
-    let suggested = 'mid';
-    if (area === defaultEarly) suggested = 'early';
-    const val = ds.coverage[area] || suggested;
+    const val = getCoverage(ds, area, dow);
     const options = ['early', 'mid', 'late'].map(k =>
       `<option value="${k}" ${val === k ? 'selected' : ''}>${covLabels[k]}</option>`
     ).join('');
@@ -529,7 +539,7 @@ function buildDayHtml(date) {
   // Coverage map: which areas belong to each shift
   const earlyAreas = [], midAreas = [], lateAreas = [];
   COVERAGE_AREAS.forEach(area => {
-    const assigned = ds.coverage[area] || 'mid';
+    const assigned = getCoverage(ds, area, date.getDay());
     if (assigned === 'early') earlyAreas.push(area);
     else if (assigned === 'late') lateAreas.push(area);
     else midAreas.push(area);
@@ -539,10 +549,10 @@ function buildDayHtml(date) {
   lines.push(`<strong>${dayName}</strong>`);
 
   // EARLY
-  const earlyName = ds.early?.person || '(TBD)';
+  const earlyName = ds.early?.person ? escHtml(ds.early.person) : '(TBD)';
   const earlyCovStr = staffing === 2 ? 'All outlets' : earlyAreas.join('/') || '(none)';
   let earlyLine = `* EARLY: ${earlyName} - ${earlyCovStr}`;
-  if (ds.early?.note) earlyLine += `  (Note: ${ds.early.note})`;
+  if (ds.early?.note) earlyLine += `  (Note: ${escHtml(ds.early.note)})`;
   lines.push(earlyLine);
   lines.push(`   * Morning Broadcast @ 8am`);
   lines.push(`   * Morning FO report @ 9am`);
@@ -550,21 +560,21 @@ function buildDayHtml(date) {
 
   // MID
   if (staffing >= 3) {
-    const mid1Name = ds.mid1?.person || '(TBD)';
+    const mid1Name = ds.mid1?.person ? escHtml(ds.mid1.person) : '(TBD)';
     let midLabel, midCovStr;
     if (staffing === 4) {
-      const mid2Name = ds.mid2?.person || '(TBD)';
+      const mid2Name = ds.mid2?.person ? escHtml(ds.mid2.person) : '(TBD)';
       midLabel = `${mid1Name}/${mid2Name}`;
     } else {
       midLabel = mid1Name;
     }
     midCovStr = midAreas.join('/') || '(none)';
     lines.push(`* MID: ${midLabel} - ${midCovStr}`);
-    if (ds.midNote) lines.push(`   * ${ds.midNote}`);
+    if (ds.midNote) lines.push(`   * ${escHtml(ds.midNote)}`);
   }
 
   // LATE
-  const lateName = ds.late?.person || '(TBD)';
+  const lateName = ds.late?.person ? escHtml(ds.late.person) : '(TBD)';
   const lateCovStr = staffing === 2 ? 'All outlets' : (lateAreas.length > 0 ? lateAreas.join('/') : earlyAreas.join('/'));
   let lateLabel = `* LATE: ${lateName}`;
   if (fri) {
@@ -574,7 +584,9 @@ function buildDayHtml(date) {
   }
   lines.push(lateLabel);
   lines.push(`   * Evening Broadcast to RA @ 4:30pm`);
-  if (ds.late?.note) lines.push(`   * (Note: ${ds.late.note})`);
+  if (ds.late?.note) lines.push(`   * (Note: ${escHtml(ds.late.note)})`);
+  const dayNotes = (ds.dayNotes || '').trim();
+  if (dayNotes) lines.push(`* NOTES: ${escHtml(dayNotes)}`);
 
   return lines.join('\n');
 }
@@ -585,9 +597,9 @@ function showPreview(text, singleDate) {
 
   // Build full HTML with definitions
   let full = text;
-  const defP = document.getElementById('defPapers').value.trim();
-  const defW = document.getElementById('defWires').value.trim();
-  const defR = document.getElementById('defRandoms').value.trim();
+  const defP = escHtml(document.getElementById('defPapers').value.trim());
+  const defW = escHtml(document.getElementById('defWires').value.trim());
+  const defR = escHtml(document.getElementById('defRandoms').value.trim());
   if (defP || defW || defR) {
     full += '\n\n';
     if (defP) full += `<strong>Papers</strong>\n${defP}\n\n`;
@@ -599,7 +611,9 @@ function showPreview(text, singleDate) {
   preview.style.display = 'block';
 
   // For clipboard
-  preview.dataset.text = full.replace(/<strong>/g, '').replace(/<\/strong>/g, '');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = full;
+  preview.dataset.text = tmp.textContent;
   preview.dataset.html = `<div style="font-family: Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${full}</div>`;
 
   if (singleDate) {
@@ -672,10 +686,11 @@ function daysMatch(d1, d2) {
   if ((s1.early?.note || '') !== (s2.early?.note || '')) return false;
   if ((s1.midNote || '') !== (s2.midNote || '')) return false;
   if ((s1.late?.note || '') !== (s2.late?.note || '')) return false;
+  if ((s1.dayNotes || '').trim() !== (s2.dayNotes || '').trim()) return false;
 
   // Compare coverage
   for (const area of COVERAGE_AREAS) {
-    if ((s1.coverage[area] || 'mid') !== (s2.coverage[area] || 'mid')) return false;
+    if (getCoverage(s1, area, d1.getDay()) !== getCoverage(s2, area, d2.getDay())) return false;
   }
 
   // Friday has different late shift time, so never group with non-Friday
