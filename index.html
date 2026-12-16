@@ -311,17 +311,25 @@ function renderTeam() {
   });
 }
 function addTeamMember() { teamMembers.push('New Member'); renderTeam(); renderDayContent(); saveAll(); }
-function removeMember(i) { if (teamMembers.length <= 2) return; teamMembers.splice(i, 1); renderTeam(); renderDayContent(); saveAll(); }
+function removeMember(i) {
+  if (teamMembers.length <= 2) return;
+  const [name] = teamMembers.splice(i, 1);
+  if (name && !teamMembers.includes(name)) reassignShifts(name, '');
+  renderTeam(); renderDayContent(); saveAll();
+}
 function updateMember(i, val) {
   const oldName = teamMembers[i];
   teamMembers[i] = val;
   const ambiguous = !oldName || teamMembers.some((n, j) => j !== i && n === oldName);
-  if (!ambiguous) Object.values(dayStates).forEach(ds => {
+  if (!ambiguous) reassignShifts(oldName, val);
+  renderDayContent(); saveAll();
+}
+function reassignShifts(from, to) {
+  Object.values(dayStates).forEach(ds => {
     ['early', 'mid1', 'mid2', 'late'].forEach(shift => {
-      if (ds[shift]?.person === oldName) ds[shift].person = val;
+      if (ds[shift]?.person === from) ds[shift].person = to;
     });
   });
-  renderDayContent(); saveAll();
 }
 
 // --- Week Default Staffing ---
